@@ -309,7 +309,16 @@
     <button class="btn btn-secondary" onclick="loadArPendingList()" style="padding:12px; margin-bottom: 25px;">🔄 重新整理清單</button>
     <hr>
     <h3>✅ 班長電子核章</h3>
-    <p style="text-align:center; color:#555; font-size:16px;">點擊下方按鈕將自動產生【班長 陳壬宥＋時間】電子印章</p>
+    <div class="form-group">
+      <label>選擇核章班長：</label>
+      <select id="arCadreSelect">
+        <option value="" disabled selected>請選擇核章班長...</option>
+        <option value="班長 陳壬宥">班長 陳壬宥</option>
+        <option value="班長 林黃章">班長 林黃章</option>
+        <option value="班長 陳葉承(代)">班長 陳葉承(代)</option>
+      </select>
+    </div>
+    <p style="text-align:center; color:#555; font-size:16px;">選擇班長後，點擊下方按鈕將自動產生【核章人＋時間】電子印章</p>
     <br>
     <button id="ar-admin-submit-btn" class="btn btn-success" onclick="submitArAdminSign()">✅ 核章 (電子簽章)</button>
     <button class="btn btn-secondary" onclick="showSection('home-section')">登出返回</button>
@@ -449,7 +458,9 @@
     ctx.fillStyle = "#cc0000";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = "bold 48px '微軟正黑體', sans-serif";
+    // 字數較多時自動微調字體大小（例如「班長 陳葉承(代)」），確保完整置中於紅框內
+    const fontSize = titleText.length >= 7 ? 38 : 48;
+    ctx.font = `bold ${fontSize}px '微軟正黑體', sans-serif`;
     ctx.fillText(titleText, stampCanvas.width / 2, 70);
     ctx.font = "24px '微軟正黑體', sans-serif";
     const now = new Date();
@@ -1036,7 +1047,10 @@
     const recordId = document.getElementById('arPendingList').value;
     if (!recordId) { alert('請先從下拉選單選擇一筆要核章的紀錄！'); return; }
 
-    const signatureBase64 = createRedStamp("班長 陳壬宥");
+    const cadreName = document.getElementById('arCadreSelect').value;
+    if (!cadreName) { alert('請先選擇核章班長！'); return; }
+
+    const signatureBase64 = createRedStamp(cadreName);
     const payload = { action: 'updateArSign', recordId: recordId, signature: signatureBase64 };
 
     const btn = document.getElementById('ar-admin-submit-btn');
@@ -1053,7 +1067,7 @@
       btn.disabled = false;
       if (result.status === 'success') {
         loadArPendingList(); // 自動重新整理清單，移除已核章項目
-        showSuccessModal('班長電子核章已成功蓋上！\n可繼續選擇下一筆核章。', false);
+        showSuccessModal(`${cadreName} 電子核章已成功蓋上！\n可繼續選擇下一筆核章。`, false);
       } else {
         alert('錯誤：' + result.message);
       }
